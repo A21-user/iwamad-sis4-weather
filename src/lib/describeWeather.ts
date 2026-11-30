@@ -11,6 +11,8 @@ export function describeWeather(code: number): string {
     return 'Snow'
   }
   if (code >= 95 && code <= 99) return 'Thunderstorm'
-
+if ([95, 96, 99].includes(code)) {
+  return 'Thunderstorm';
+}
   return 'Unknown'
 }
