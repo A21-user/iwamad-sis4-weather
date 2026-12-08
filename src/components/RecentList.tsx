@@ -3,7 +3,11 @@ import { useRouter } from 'expo-router'
 import { useRecentSearches } from '../storage/RecentSearchesContext'
 import { useTheme } from '../theme'
 
-export function RecentList() {
+type RecentListProps = {
+  onSelect?: (city: string) => void
+}
+
+export function RecentList({ onSelect }: RecentListProps) {
   const router = useRouter()
   const theme = useTheme()
   const { recent, loading, remove } = useRecentSearches()
@@ -68,12 +72,16 @@ export function RecentList() {
       {recent.map((city) => (
         <Pressable
           key={city}
-          onPress={() =>
-            router.push({
-              pathname: '/weather/[city]',
-              params: { city },
-            })
-          }
+          onPress={() => {
+            if (onSelect) {
+              onSelect(city)
+            } else {
+              router.push({
+                pathname: '/weather/[city]',
+                params: { city },
+              })
+            }
+          }}
           onLongPress={() => {
             void remove(city)
           }}
