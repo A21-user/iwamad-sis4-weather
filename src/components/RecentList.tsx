@@ -1,35 +1,67 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import { useRecentSearches } from '../storage/RecentSearchesContext'
+import { useTheme } from '../theme'
 
 export function RecentList() {
   const router = useRouter()
+  const theme = useTheme()
   const { recent, loading, remove } = useRecentSearches()
 
   if (loading) {
     return (
-      <View style={styles.container}>
-        <Text>Loading recent searches...</Text>
-      </View>
-    )
-  }
-
-  if (recent.length === 0) {
-    return (
-      <View style={styles.container}>
-        <Text style={styles.title}>Recent searches</Text>
-        <Text style={styles.hint}>
-          Search for a city to see it here.
+      <View
+        style={[
+          styles.container,
+          { backgroundColor: theme.background },
+        ]}
+      >
+        <Text
+          style={[
+            styles.text,
+            {
+              color: theme.text,
+              fontSize: theme.fontSize.medium,
+              fontFamily: theme.fontFamily,
+            },
+          ]}
+        >
+          Loading recent searches...
         </Text>
       </View>
     )
   }
 
   return (
-    <View style={styles.container}>
-      <Text style={styles.title}>Recent searches</Text>
+    <View
+      style={[
+        styles.container,
+        { backgroundColor: theme.background },
+      ]}
+    >
+      <Text
+        style={[
+          styles.title,
+          {
+            color: theme.text,
+            fontSize: theme.fontSize.title,
+            fontFamily: theme.fontFamily,
+          },
+        ]}
+      >
+        Recent searches
+      </Text>
 
-      <Text style={styles.hint}>
+      <Text
+        style={[
+          styles.hint,
+          {
+            color: theme.muted,
+            fontSize: theme.fontSize.small,
+            fontFamily: theme.fontFamily,
+          },
+        ]}
+      >
         Tap to search again • Long press to remove
       </Text>
 
@@ -38,7 +70,7 @@ export function RecentList() {
           key={city}
           onPress={() =>
             router.push({
-              pathname: '/',
+              pathname: '/weather/[city]',
               params: { city },
             })
           }
@@ -47,10 +79,25 @@ export function RecentList() {
           }}
           style={({ pressed }) => [
             styles.item,
+            {
+              backgroundColor: theme.card,
+              borderColor: theme.border,
+            },
             pressed && styles.itemPressed,
           ]}
         >
-          <Text style={styles.city}>{city}</Text>
+          <Text
+            style={[
+              styles.city,
+              {
+                color: theme.text,
+                fontSize: theme.fontSize.medium,
+                fontFamily: theme.fontFamily,
+              },
+            ]}
+          >
+            {city}
+          </Text>
         </Pressable>
       ))}
     </View>
@@ -63,26 +110,24 @@ const styles = StyleSheet.create({
     gap: 8,
   },
   title: {
-    fontSize: 20,
     fontWeight: '700',
     marginBottom: 2,
   },
   hint: {
-    fontSize: 13,
-    opacity: 0.6,
     marginBottom: 4,
   },
   item: {
     padding: 14,
     borderWidth: 1,
-    borderColor: '#ddd',
     borderRadius: 10,
   },
   itemPressed: {
     opacity: 0.6,
   },
   city: {
-    fontSize: 16,
     fontWeight: '600',
+  },
+  text: {
+    opacity: 0.9,
   },
 })
