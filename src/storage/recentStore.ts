@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage'
 
-const RECENT_KEY = '@iwamad/recent-searches'
+const RECENT_KEY = 'recent-searches'
 const MAX_RECENT = 5
 
 export async function loadRecent(): Promise<string[]> {

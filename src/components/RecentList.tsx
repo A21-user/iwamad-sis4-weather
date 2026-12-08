@@ -1,11 +1,9 @@
 import { Pressable, StyleSheet, Text, View } from 'react-native'
-import { useRecentSearches } from '../context/RecentSearchesContext'
+import { useRouter } from 'expo-router'
+import { useRecentSearches } from '../storage/RecentSearchesContext'
 
-type RecentListProps = {
-  onSelect: (city: string) => void
-}
-
-export function RecentList({ onSelect }: RecentListProps) {
+export function RecentList() {
+  const router = useRouter()
   const { recent, loading, remove } = useRecentSearches()
 
   if (loading) {
@@ -19,7 +17,10 @@ export function RecentList({ onSelect }: RecentListProps) {
   if (recent.length === 0) {
     return (
       <View style={styles.container}>
-        <Text style={styles.empty}>No recent searches</Text>
+        <Text style={styles.title}>Recent searches</Text>
+        <Text style={styles.hint}>
+          Search for a city to see it here.
+        </Text>
       </View>
     )
   }
@@ -28,20 +29,28 @@ export function RecentList({ onSelect }: RecentListProps) {
     <View style={styles.container}>
       <Text style={styles.title}>Recent searches</Text>
 
+      <Text style={styles.hint}>
+        Tap to search again • Long press to remove
+      </Text>
+
       {recent.map((city) => (
         <Pressable
           key={city}
-          onPress={() => onSelect(city)}
-          onLongPress={() => remove(city)}
+          onPress={() =>
+            router.push({
+              pathname: '/',
+              params: { city },
+            })
+          }
+          onLongPress={() => {
+            void remove(city)
+          }}
           style={({ pressed }) => [
             styles.item,
             pressed && styles.itemPressed,
           ]}
         >
           <Text style={styles.city}>{city}</Text>
-          <Text style={styles.hint}>
-            Tap to search again • Long press to remove
-          </Text>
         </Pressable>
       ))}
     </View>
@@ -56,6 +65,11 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 20,
     fontWeight: '700',
+    marginBottom: 2,
+  },
+  hint: {
+    fontSize: 13,
+    opacity: 0.6,
     marginBottom: 4,
   },
   item: {
@@ -70,13 +84,5 @@ const styles = StyleSheet.create({
   city: {
     fontSize: 16,
     fontWeight: '600',
-  },
-  hint: {
-    marginTop: 4,
-    fontSize: 12,
-    opacity: 0.6,
-  },
-  empty: {
-    opacity: 0.6,
   },
 })

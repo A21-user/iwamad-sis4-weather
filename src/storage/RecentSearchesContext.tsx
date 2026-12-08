@@ -6,7 +6,7 @@ import {
   type ReactNode,
 } from 'react'
 import { addRecent, removeRecent } from '../lib/recentSearches'
-import { loadRecent, saveRecent } from '../storage/recentStore'
+import { loadRecent, saveRecent } from './recentStore'
 
 type RecentSearchesContextValue = {
   recent: string[]
@@ -33,17 +33,19 @@ export function RecentSearchesProvider({
   }, [])
 
   async function add(city: string) {
-    const next = addRecent(recent, city)
-
-    setRecent(next)
-    await saveRecent(next)
+    setRecent((prev) => {
+      const next = addRecent(prev, city)
+      void saveRecent(next)
+      return next
+    })
   }
 
   async function remove(city: string) {
-    const next = removeRecent(recent, city)
-
-    setRecent(next)
-    await saveRecent(next)
+    setRecent((prev) => {
+      const next = removeRecent(prev, city)
+      void saveRecent(next)
+      return next
+    })
   }
 
   return (
