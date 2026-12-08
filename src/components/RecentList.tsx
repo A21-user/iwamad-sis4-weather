@@ -1,81 +1,96 @@
-import { Pressable, StyleSheet, Text, View } from 'react-native'
-import { useRouter } from 'expo-router'
-import { useRecentSearches } from '../storage/RecentSearchesContext'
 
-export function RecentList() {
-  const router = useRouter()
-  const { recent, loading, remove } = useRecentSearches()
+import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import { useRecentSearches } from '../storage/RecentSearchesContext';
+import { useTheme } from '../theme';
+
+type RecentListProps = {
+  onSelect?: (city: string) => void;
+};
+
+export function RecentList({ onSelect }: RecentListProps) {
+  const router = useRouter();
+  const theme = useTheme();
+  const { recent, loading, remove } = useRecentSearches();
+
+  function handleSelect(city: string) {
+    if (onSelect) {
+      onSelect(city);
+      return;
+    }
+
+    router.push({
+      pathname: '/weather/[city]',
+      params: { city },
+    });
+  }
 
   if (loading) {
     return (
       <View style={styles.container}>
-        <Text>Loading recent searches...</Text>
-      </View>
-    )
-  }
-
-  if (recent.length === 0) {
-    return (
-      <View style={styles.container}>
-        <Text style={styles.title}>Recent searches</Text>
-        <Text style={styles.hint}>
-          Search for a city to see it here.
+        <Text style={{ color: theme.muted }}>
+          Loading recent searches...
         </Text>
       </View>
-    )
+    );
   }
 
   return (
     <View style={styles.container}>
-      <Text style={styles.title}>Recent searches</Text>
-
-      <Text style={styles.hint}>
-        Tap to search again • Long press to remove
+      <Text style={[styles.title, { color: theme.text }]}>
+        Recent searches
       </Text>
 
-      {recent.map((city) => (
-        <Pressable
-          key={city}
-          onPress={() =>
-            router.push({
-              pathname: '/',
-              params: { city },
-            })
-          }
-          onLongPress={() => {
-            void remove(city)
-          }}
-          style={({ pressed }) => [
-            styles.item,
-            pressed && styles.itemPressed,
-          ]}
-        >
-          <Text style={styles.city}>{city}</Text>
-        </Pressable>
-      ))}
+      {recent.length === 0 ? (
+        <Text style={{ color: theme.muted }}>
+          Search for a city to see it here.
+        </Text>
+      ) : (
+        <>
+          <Text style={[styles.hint, { color: theme.muted }]}>
+            Tap to search again · Long press to remove
+          </Text>
+
+          {recent.map((city) => (
+            <Pressable
+              key={city}
+              onPress={() => handleSelect(city)}
+              onLongPress={() => void remove(city)}
+              style={({ pressed }) => [
+                styles.item,
+                {
+                  backgroundColor: theme.card,
+                  borderColor: theme.border,
+                },
+                pressed && styles.itemPressed,
+              ]}
+            >
+              <Text style={[styles.city, { color: theme.text }]}>
+                {city}
+              </Text>
+            </Pressable>
+          ))}
+        </>
+      )}
     </View>
-  )
+  );
 }
 
 const styles = StyleSheet.create({
   container: {
     width: '100%',
-    gap: 8,
+    gap: 10,
   },
   title: {
     fontSize: 20,
     fontWeight: '700',
-    marginBottom: 2,
   },
   hint: {
     fontSize: 13,
-    opacity: 0.6,
-    marginBottom: 4,
   },
   item: {
     padding: 14,
     borderWidth: 1,
-    borderColor: '#ddd',
     borderRadius: 10,
   },
   itemPressed: {
@@ -85,4 +100,4 @@ const styles = StyleSheet.create({
     fontSize: 16,
     fontWeight: '600',
   },
-})
+});
