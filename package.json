@@ -28,7 +28,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "test": "vitest run",
-    "export:web": "expo export --platform web --output-dir docs"
+    "export:web": "expo export --platform web --output-dir docs && cp docs/index.html docs/404.html"
   },
   "private": true
 }
