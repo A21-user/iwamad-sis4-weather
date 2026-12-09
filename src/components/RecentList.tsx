@@ -12,23 +12,27 @@ export function RecentList({ onSelect }: RecentListProps) {
   const theme = useTheme()
   const { recent, loading, remove } = useRecentSearches()
 
+  function handleSelect(city: string) {
+    if (onSelect) {
+      onSelect(city)
+      return
+    }
+
+    router.push({
+      pathname: '/weather/[city]',
+      params: { city },
+    })
+  }
+
   if (loading) {
     return (
-      <View
-        style={[
-          styles.container,
-          { backgroundColor: theme.background },
-        ]}
-      >
+      <View style={styles.container}>
         <Text
-          style={[
-            styles.text,
-            {
-              color: theme.text,
-              fontSize: theme.fontSize.medium,
-              fontFamily: theme.fontFamily,
-            },
-          ]}
+          style={{
+            color: theme.muted,
+            fontSize: theme.fontSize.medium,
+            fontFamily: theme.fontFamily,
+          }}
         >
           Loading recent searches...
         </Text>
@@ -37,18 +41,13 @@ export function RecentList({ onSelect }: RecentListProps) {
   }
 
   return (
-    <View
-      style={[
-        styles.container,
-        { backgroundColor: theme.background },
-      ]}
-    >
+    <View style={styles.container}>
       <Text
         style={[
           styles.title,
           {
             color: theme.text,
-            fontSize: theme.fontSize.title,
+            fontSize: theme.fontSize.large,
             fontFamily: theme.fontFamily,
           },
         ]}
@@ -56,58 +55,63 @@ export function RecentList({ onSelect }: RecentListProps) {
         Recent searches
       </Text>
 
-      <Text
-        style={[
-          styles.hint,
-          {
+      {recent.length === 0 ? (
+        <Text
+          style={{
             color: theme.muted,
             fontSize: theme.fontSize.small,
             fontFamily: theme.fontFamily,
-          },
-        ]}
-      >
-        Tap to search again • Long press to remove
-      </Text>
-
-      {recent.map((city) => (
-        <Pressable
-          key={city}
-          onPress={() => {
-            if (onSelect) {
-              onSelect(city)
-            } else {
-              router.push({
-                pathname: '/weather/[city]',
-                params: { city },
-              })
-            }
           }}
-          onLongPress={() => {
-            void remove(city)
-          }}
-          style={({ pressed }) => [
-            styles.item,
-            {
-              backgroundColor: theme.card,
-              borderColor: theme.border,
-            },
-            pressed && styles.itemPressed,
-          ]}
         >
+          Search for a city to see it here.
+        </Text>
+      ) : (
+        <>
           <Text
             style={[
-              styles.city,
+              styles.hint,
               {
-                color: theme.text,
-                fontSize: theme.fontSize.medium,
+                color: theme.muted,
+                fontSize: theme.fontSize.small,
                 fontFamily: theme.fontFamily,
               },
             ]}
           >
-            {city}
+            Tap to search again • Long press to remove
           </Text>
-        </Pressable>
-      ))}
+
+          {recent.map((city) => (
+            <Pressable
+              key={city}
+              onPress={() => handleSelect(city)}
+              onLongPress={() => {
+                void remove(city)
+              }}
+              style={({ pressed }) => [
+                styles.item,
+                {
+                  backgroundColor: theme.card,
+                  borderColor: theme.border,
+                },
+                pressed && styles.itemPressed,
+              ]}
+            >
+              <Text
+                style={[
+                  styles.city,
+                  {
+                    color: theme.text,
+                    fontSize: theme.fontSize.medium,
+                    fontFamily: theme.fontFamily,
+                  },
+                ]}
+              >
+                {city}
+              </Text>
+            </Pressable>
+          ))}
+        </>
+      )}
     </View>
   )
 }
@@ -115,11 +119,10 @@ export function RecentList({ onSelect }: RecentListProps) {
 const styles = StyleSheet.create({
   container: {
     width: '100%',
-    gap: 8,
+    gap: 10,
   },
   title: {
     fontWeight: '700',
-    marginBottom: 2,
   },
   hint: {
     marginBottom: 4,
@@ -134,8 +137,5 @@ const styles = StyleSheet.create({
   },
   city: {
     fontWeight: '600',
-  },
-  text: {
-    opacity: 0.9,
   },
 })
